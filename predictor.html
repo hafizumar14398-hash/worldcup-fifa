@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tournament Predictor</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    background:#f5f5f5;
+}
+h1,h2{
+    text-align:center;
+}
+.card{
+    background:white;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+input,select,button{
+    padding:8px;
+    margin:5px;
+}
+button{
+    cursor:pointer;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+}
+th,td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+th{
+    background:#333;
+    color:white;
+}
+.leader{
+    background:#d4edda;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏆 Friends Prediction League</h1>
+
+<div class="card">
+    <h2>Add Match</h2>
+
+    <input id="team1" placeholder="Team 1">
+    <input id="team2" placeholder="Team 2">
+    <button onclick="addMatch()">Add Match</button>
+</div>
+
+<div id="matches"></div>
+
+<div class="card">
+    <h2>Leaderboard</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Player</th>
+            <th>Points</th>
+        </tr>
+        </thead>
+        <tbody id="leaderboard"></tbody>
+    </table>
+</div>
+
+<script>
+
+const players = ["Umer","Ali","Ahmed","Hamza"];
+
+let scores = {
+    Umer:0,
+    Ali:0,
+    Ahmed:0,
+    Hamza:0
+};
+
+let matchCount = 0;
+
+function updateLeaderboard(){
+
+    let sorted = Object.entries(scores)
+        .sort((a,b)=>b[1]-a[1]);
+
+    let html = "";
+
+    sorted.forEach((p,index)=>{
+        html += `
+        <tr class="${index===0 ? 'leader' : ''}">
+            <td>${p[0]}</td>
+            <td>${p[1]}</td>
+        </tr>`;
+    });
+
+    document.getElementById("leaderboard").innerHTML = html;
+}
+
+function addMatch(){
+
+    const team1 = document.getElementById("team1").value.trim();
+    const team2 = document.getElementById("team2").value.trim();
+
+    if(!team1 || !team2){
+        alert("Enter both teams");
+        return;
+    }
+
+    matchCount++;
+
+    let html = `
+    <div class="card" id="match${matchCount}">
+        <h3>Match ${matchCount}: ${team1} vs ${team2}</h3>
+    `;
+
+    players.forEach(player=>{
+        html += `
+        <div>
+            <label>${player}</label>
+            <select id="pred_${matchCount}_${player}">
+                <option value="${team1}">${team1}</option>
+                <option value="Draw">Draw</option>
+                <option value="${team2}">${team2}</option>
+            </select>
+        </div>
+        `;
+    });
+
+    html += `
+        <hr>
+
+        <label>Actual Result:</label>
+
+        <select id="result_${matchCount}">
+            <option value="${team1}">${team1}</option>
+            <option value="Draw">Draw</option>
+            <option value="${team2}">${team2}</option>
+        </select>
+
+        <button onclick="scoreMatch(${matchCount})">
+            Calculate Points
+        </button>
+
+        <div id="status_${matchCount}"></div>
+    </div>
+    `;
+
+    document.getElementById("matches")
+        .insertAdjacentHTML("beforeend", html);
+
+    document.getElementById("team1").value="";
+    document.getElementById("team2").value="";
+}
+
+function scoreMatch(matchId){
+
+    if(document.getElementById(`status_${matchId}`).innerHTML !== ""){
+        alert("This match already scored");
+        return;
+    }
+
+    const result =
+        document.getElementById(`result_${matchId}`).value;
+
+    let winners = [];
+
+    players.forEach(player=>{
+
+        const prediction =
+        document.getElementById(`pred_${matchId}_${player}`).value;
+
+        if(prediction === result){
+            scores[player]++;
+            winners.push(player);
+        }
+    });
+
+    updateLeaderboard();
+
+    document.getElementById(`status_${matchId}`).innerHTML =
+    `<strong>Correct predictions:</strong> ${
+        winners.length ? winners.join(", ") : "None"
+    }`;
+}
+
+updateLeaderboard();
+
+</script>
+
+</body>
+</html>
